@@ -12,12 +12,14 @@ import com.musinsa.course.domain.professor.entity.Professor;
 import com.musinsa.course.domain.professor.repository.ProfessorRepository;
 import com.musinsa.course.domain.student.entity.Student;
 import com.musinsa.course.domain.student.repository.StudentRepository;
+import com.musinsa.course.global.util.redis.RedisClient;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -42,12 +44,21 @@ abstract class EnrollmentTestSupport {
         .withUsername("test")
         .withPassword("test");
 
+    @Container
+    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.0.11").withExposedPorts(6379);
+
     @DynamicPropertySource
     static void mysqlProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
         registry.add("spring.datasource.username", MYSQL::getUsername);
         registry.add("spring.datasource.password", MYSQL::getPassword);
         registry.add("spring.datasource.driver-class-name", MYSQL::getDriverClassName);
+    }
+
+    @DynamicPropertySource
+    static void redisProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.data.redis.host", REDIS::getHost);
+        registry.add("spring.data.redis.port", REDIS::getFirstMappedPort);
     }
 
     @Autowired protected EnrollmentService enrollmentService;
@@ -57,6 +68,7 @@ abstract class EnrollmentTestSupport {
     @Autowired protected CourseRepository courseRepository;
     @Autowired protected StudentRepository studentRepository;
     @Autowired protected EnrollmentRepository enrollmentRepository;
+    @Autowired protected RedisClient redisClient;
 
     @AfterEach
     void cleanUp() {
@@ -81,13 +93,16 @@ abstract class EnrollmentTestSupport {
             Student.builder().name("학생").maxCredits(maxCredits).department(department).build());
     }
 
-    protected Course saveCourse(String name, int credits, int capacity,
+    protected Course saveCourse(String name, int capacity,
                                 ScheduleDay day, int startMinute, int endMinute,
                                 Department department, Professor professor) {
-        return courseRepository.save(Course.builder()
-            .name(name).credits(credits).capacity(capacity)
+        Course course = courseRepository.save(Course.builder()
+            .name(name).credits(3).capacity(capacity)
             .scheduleDay(day).scheduleStartMinute(startMinute).scheduleEndMinute(endMinute)
             .department(department).professor(professor)
             .build());
+        String key = redisClient.getCapacityKey(course.getId());
+        redisClient.setValue(key, String.valueOf(course.getCapacity()));
+        return course;
     }
 }

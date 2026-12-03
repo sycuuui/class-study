@@ -14,6 +14,7 @@ import com.musinsa.course.domain.professor.entity.Professor;
 import com.musinsa.course.domain.professor.repository.ProfessorRepository;
 import com.musinsa.course.domain.student.entity.Student;
 import com.musinsa.course.domain.student.repository.StudentRepository;
+import com.musinsa.course.global.util.redis.RedisClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -39,19 +40,21 @@ public class DbSeeder implements ApplicationRunner {
     private final ProfessorRepository professorRepository;
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
+    private final RedisClient redisClient;
 
     public DbSeeder(
         InMemoryStore store,
         DepartmentRepository departmentRepository,
         ProfessorRepository professorRepository,
         StudentRepository studentRepository,
-        CourseRepository courseRepository
-    ) {
+        CourseRepository courseRepository,
+        RedisClient redisClient) {
         this.store = store;
         this.departmentRepository = departmentRepository;
         this.professorRepository = professorRepository;
         this.studentRepository = studentRepository;
         this.courseRepository = courseRepository;
+        this.redisClient = redisClient;
     }
 
     @Override
@@ -116,6 +119,12 @@ public class DbSeeder implements ApplicationRunner {
                     .build());
         }
         courseRepository.saveAll(courses);
+
+        for(Course c: courseRepository.findAll()){
+            long id = c.getId();
+            String key = redisClient.getCapacityKey(id);
+            redisClient.setValue(key, String.valueOf(c.getCapacity()));
+        }
         log.info("db seed courses={}", courses.size());
 
         log.info("db seed total ms={}", (System.currentTimeMillis() - start));

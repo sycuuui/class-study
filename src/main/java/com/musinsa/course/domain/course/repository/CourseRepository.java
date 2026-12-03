@@ -6,11 +6,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
     Optional<Course> findCourseById(Long id);
-
     /**
      * 전체 강좌 페이징 조회.
      * @EntityGraph로 department/professor를 함께 로딩(fetch join) → 목록 DTO 변환 시 N+1 방지.

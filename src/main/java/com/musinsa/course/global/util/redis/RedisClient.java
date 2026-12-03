@@ -5,8 +5,6 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-
 @Component
 @RequiredArgsConstructor
 public class RedisClient {
@@ -17,11 +15,14 @@ public class RedisClient {
      * Redis에 값 삽입하는 메소드
      * @param key - 삽입하고자 하는 데이터의 key
      * @param value - 삽입하고자 하는 데이터의 value
-     * @param timeout - 삽입하고자 하는 데이터의 유효 시간
      */
-    public void setValue(String key, String value, Long timeout) {
+    public void setValue(String key, String value) {
         ValueOperations<String, Object> values = redisTemplate.opsForValue();
-        values.set(key, value, Duration.ofMinutes(timeout));
+        values.set(key,value);
+    }
+
+    public String getCapacityKey(long courseId){
+        return "course:" + courseId + ":remain";
     }
 
     /**
@@ -48,10 +49,10 @@ public class RedisClient {
     }
 
     public void incrValue(String key){
-
+        redisTemplate.opsForValue().increment(key, 1);
     }
 
-    public void decrValue(String key){
-
+    public Long decrValue(String key){
+        return redisTemplate.opsForValue().decrement(key,1);
     }
 }
