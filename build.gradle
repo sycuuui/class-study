@@ -45,4 +45,6 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+    //4개를 동시에 돌릴려면 최대 200개의 커넥션 스레드 및 버퍼가 메모리에 쌓임
+    maxHeapSize = '1536m'
 }

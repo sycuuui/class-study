@@ -36,7 +36,8 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest
 @ActiveProfiles("test")
 @Testcontainers
-abstract class EnrollmentTestSupport {
+public abstract class EnrollmentTestSupport {
+    private static final int REDIS_PORT = 6379;
 
     @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>("mysql:8.0")
@@ -58,7 +59,7 @@ abstract class EnrollmentTestSupport {
     @DynamicPropertySource
     static void redisProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.data.redis.host", REDIS::getHost);
-        registry.add("spring.data.redis.port", REDIS::getFirstMappedPort);
+        registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(REDIS_PORT));
     }
 
     @Autowired protected EnrollmentService enrollmentService;
