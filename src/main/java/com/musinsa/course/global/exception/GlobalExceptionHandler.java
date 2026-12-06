@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -58,5 +59,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(ErrorCode.DATA_INTEGRITY_VIOLATION_EXCEPTION, e.getMessage()));
+    }
+//    redis 연결 에러
+//    RedisConnectionFailureException은 Lettuce client가 던지는 원본 예외
+    // RedisTemplate를 사용하므로 RedisConnectionFailureException으로 번역해서 애플리케이션 코드까지 전달
+    @ExceptionHandler(RedisConnectionFailureException.class)
+    public ResponseEntity<ErrorResponse> redisConnectionFailure(RedisConnectionFailureException e){
+        log.error(e.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new ErrorResponse(ErrorCode.REDIS_CONNECTION_FAILURE, e.getMessage()));
     }
 }

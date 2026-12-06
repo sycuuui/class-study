@@ -30,7 +30,7 @@ class EnrollmentConcurrencyTest extends EnrollmentTestSupport {
         Department department = saveDepartment();
         Professor professor = saveProfessor(department);
         int capacity = 20;
-        Course course = saveCourse("자료구조", 3, capacity,
+        Course course = saveCourse("자료구조", capacity,
             ScheduleDay.MONDAY, 540, 630, department, professor);
         long courseId = course.getId();
 
@@ -79,9 +79,9 @@ class EnrollmentConcurrencyTest extends EnrollmentTestSupport {
         Professor professor = saveProfessor(department);
         int capacity = 20;
         List<Long> courseIds = new ArrayList<>();
-        Course course1 = saveCourse("자료구조", 3, capacity,
+        Course course1 = saveCourse("자료구조", capacity,
                 ScheduleDay.MONDAY, 540, 630, department, professor);
-        Course course2 = saveCourse("알고리즘", 3, capacity,
+        Course course2 = saveCourse("알고리즘", capacity,
                 ScheduleDay.MONDAY, 600, 700, department, professor);
 
         courseIds.add(course1.getId());

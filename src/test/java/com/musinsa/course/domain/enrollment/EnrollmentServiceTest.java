@@ -22,7 +22,7 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void studentNotFound() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
 
         assertThatThrownBy(() -> enrollmentService.requestEnrollment(999_999L, course.getId()))
             .isInstanceOf(ApplicationException.class)
@@ -47,7 +47,7 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void duplicateEnrollment() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
         Student student = saveStudent(18, d);
 
         enrollmentService.requestEnrollment(student.getId(), course.getId());
@@ -63,7 +63,7 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void capacityExceeded() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 1, ScheduleDay.MONDAY, 540, 630, d, p); // 정원 1
+        Course course = saveCourse("과목", 1, ScheduleDay.MONDAY, 540, 630, d, p); // 정원 1
         Student first = saveStudent(18, d);
         Student second = saveStudent(18, d);
 
@@ -80,8 +80,8 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void scheduleConflict() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course monday9 = saveCourse("월9시", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p); // 09:00~10:30
-        Course monday10 = saveCourse("월10시", 3, 30, ScheduleDay.MONDAY, 600, 700, d, p); // 10:00~11:40 (겹침)
+        Course monday9 = saveCourse("월9시", 30, ScheduleDay.MONDAY, 540, 630, d, p); // 09:00~10:30
+        Course monday10 = saveCourse("월10시", 30, ScheduleDay.MONDAY, 600, 700, d, p); // 10:00~11:40 (겹침)
         Student student = saveStudent(18, d);
 
         enrollmentService.requestEnrollment(student.getId(), monday9.getId());
@@ -97,8 +97,8 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void creditLimitExceeded() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course c1 = saveCourse("월", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
-        Course c2 = saveCourse("화", 3, 30, ScheduleDay.TUESDAY, 540, 630, d, p);
+        Course c1 = saveCourse("월", 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course c2 = saveCourse("화", 30, ScheduleDay.TUESDAY, 540, 630, d, p);
         Student student = saveStudent(3, d); // 최대 3학점
 
         enrollmentService.requestEnrollment(student.getId(), c1.getId()); // 3학점 (딱 참)
@@ -114,7 +114,7 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void cancelThenReEnroll() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
         Student student = saveStudent(18, d);
 
         enrollmentService.requestEnrollment(student.getId(), course.getId());
@@ -131,7 +131,7 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void cancelNotFound() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
         Student student = saveStudent(18, d);
 
         assertThatThrownBy(() -> enrollmentService.cancel(student.getId(), course.getId()))
@@ -145,7 +145,7 @@ class EnrollmentServiceTest extends EnrollmentTestSupport {
     void equalsCourseAndEnrollment() {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
         Student student = saveStudent(18, d);
 
         enrollmentService.requestEnrollment(student.getId(), course.getId());

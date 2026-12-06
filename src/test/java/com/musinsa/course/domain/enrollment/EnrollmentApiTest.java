@@ -30,7 +30,7 @@ class EnrollmentApiTest extends EnrollmentTestSupport {
     void enroll_created() throws Exception {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
         Student student = saveStudent(18, d);
 
         mockMvc.perform(post("/enrollment")
@@ -46,7 +46,7 @@ class EnrollmentApiTest extends EnrollmentTestSupport {
     void enroll_studentNotFound() throws Exception {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
 
         mockMvc.perform(post("/enrollment")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -60,7 +60,7 @@ class EnrollmentApiTest extends EnrollmentTestSupport {
     void cancel_ok() throws Exception {
         Department d = saveDepartment();
         Professor p = saveProfessor(d);
-        Course course = saveCourse("과목", 3, 30, ScheduleDay.MONDAY, 540, 630, d, p);
+        Course course = saveCourse("과목", 30, ScheduleDay.MONDAY, 540, 630, d, p);
         Student student = saveStudent(18, d);
         enrollmentService.requestEnrollment(student.getId(), course.getId());
 
