@@ -56,3 +56,5 @@ bin/
 
 .idea
 
+### k6 load test raw output ###
+/results/
