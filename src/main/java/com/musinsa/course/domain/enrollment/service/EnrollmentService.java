@@ -1,6 +1,7 @@
 package com.musinsa.course.domain.enrollment.service;
 
 import com.musinsa.course.domain.course.entity.Course;
+import com.musinsa.course.domain.course.repository.CourseRepository;
 import com.musinsa.course.domain.enrollment.entity.Enrollment;
 import com.musinsa.course.domain.enrollment.repository.EnrollmentRepository;
 import com.musinsa.course.domain.enrollment.service.validator.EnrollmentValidator;
@@ -24,6 +25,7 @@ public class EnrollmentService {
 
     private final StudentRepository studentRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final CourseRepository courseRepository;
 
     private final CapacityReservationStrategy capacityReservationStrategy;
 
@@ -68,7 +70,8 @@ public class EnrollmentService {
         Student student = studentRepository.findByIdAndDeletedAtIsNull(studentId)
                 .orElseThrow(() -> new ApplicationException(ErrorCode.STUDENT_NOT_FOUND));
         //강좌 존재
-        Course course = capacityReservationStrategy.releaseSeat(courseId);
+        Course course = courseRepository.findCourseById(courseId)
+                .orElseThrow(() -> new ApplicationException(ErrorCode.COURSE_NOT_FOUND));
 
         //강좌 기간 확인(추후 필요 ex. 년도+학기)(이건 @Schduler로 일정 시간이 되면 학기별로 강좌 및 학생 기록 닫기)
 
@@ -77,5 +80,7 @@ public class EnrollmentService {
                 .orElseThrow(() -> new ApplicationException(ErrorCode.ENROLLMENT_NOT_FOUND));
 
         enrollmentRepository.delete(enrollment);
+        //강좌, 수강 신청 존재하는 것을 확인하면 자리+1
+        capacityReservationStrategy.releaseSeat(courseId);
     }
 }
