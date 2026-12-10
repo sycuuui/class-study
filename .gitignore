@@ -57,4 +57,7 @@ bin/
 .idea
 
 ### k6 load test raw output ###
-/results/
+/results/result_atomic.json
+results/result_optimistic.json
+/results/result_pessimistic.json
+/results/result_redis.json
