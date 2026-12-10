@@ -31,6 +31,9 @@ public class RedisStrategy implements CapacityReservationStrategy {
 
     @Override
     public Course reserveSeat(long courseId) {
+        Course course = courseRepository.findCourseById(courseId)
+                .orElseThrow(() -> new ApplicationException(ErrorCode.COURSE_NOT_FOUND));
+
         String key = redisClient.getCapacityKey(courseId);
         Long state = redisClient.decrValue(key);
         if(state<0) {
@@ -38,8 +41,7 @@ public class RedisStrategy implements CapacityReservationStrategy {
             throw new ApplicationException(CAPACITY_EXCEEDED);
         }
         publisher.publishEvent(new SeatReservedEvent(courseId));
-        return courseRepository.findCourseById(courseId)
-                .orElseThrow(() -> new ApplicationException(ErrorCode.COURSE_NOT_FOUND));
+        return course;
     }
 
     @Override
